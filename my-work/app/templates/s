@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDA Results</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --text-color: #343a40;
+            --card-bg: #ffffff;
+            --card-border: rgba(0,0,0,0.125);
+            --primary-header: #2C3E50;
+            --secondary-header: #16A085;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --text-color: #e9ecef;
+            --card-bg: #2d2d2d;
+            --card-border: #404040;
+            --primary-header: #34495E;
+            --secondary-header: #138D75;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card-header {
+            background-color: var(--primary-header) !important;
+            color: white !important;
+        }
+
+        .btn-outline-primary {
+            border-color: var(--primary-header);
+            color: var(--primary-header);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-header);
+            color: white;
+        }
+
+        .chart-container img {
+            border-radius: 10px;
+            transition: box-shadow 0.3s ease;
+            background: white;
+        }
+
+        [data-theme="dark"] .chart-container img {
+            filter: invert(1);
+        }
+
+        .list-group-item {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border-color: var(--card-border);
+        }
+
+        .form-select, .form-control {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border-color: var(--card-border);
+        }
+
+        pre {
+            color: var(--text-color);
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        h1 {
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 2rem !important;
+    padding-bottom: 0.5rem;
+    position: relative;
+}
+
+h1::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 3px;
+    background: var(--secondary-header);
+    border-radius: 2px;
+}
+
+[data-theme="dark"] h1 {
+    text-shadow: 0 2px 4px rgba(255,255,255,0.1);
+}
+    </style>
+    <style>
+        /* Floating Download Button */
+        #download-all-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-radius: 50px;
+            padding: 15px 30px;
+            transition: all 0.3s ease;
+            background-color: var(--primary-header);
+            border: none;
+        }
+    
+        #download-all-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+            background-color: var(--secondary-header);
+        }
+    
+        #download-all-btn i {
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <h1 class="text-center mb-5" style="
+        color: var(--text-color);
+        background: linear-gradient(45deg, var(--primary-header), var(--secondary-header));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        ">
+            Exploratory Data Analysis Results
+        </h1>
+        {% if results.error %}
+            <div class="alert alert-danger" role="alert">
+                <strong>Error:</strong> {{ results.error }}
+            </div>
+        {% else %}
+            <div class="row">
+                <!-- First Row: Basic Info and Head/Tail -->
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h4>Basic Information</h4>
+                        </div>
+                        <div class="card-body">
+                            <button class="btn btn-outline-primary w-100" data-bs-toggle="collapse" data-bs-target="#basicInfoCollapse">
+                                Toggle Basic Info
+                            </button>
+                            <div class="collapse mt-3" id="basicInfoCollapse">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item"><strong>Shape:</strong> {{ results.basic_info.shape }}</li>
+                                    <li class="list-group-item"><strong>Columns:</strong> {{ results.basic_info.columns }}</li>
+                                    <li class="list-group-item"><strong>Missing Values:</strong> {{ results.basic_info.missing_values }}</li>
+                                    <li class="list-group-item"><strong>Data Types:</strong> {{ results.basic_info.data_types }}</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Head and Tail Data Column -->
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header bg-success">
+                            <h4>Head & Tail of Data</h4>
+                        </div>
+                        <div class="card-body">
+                            <button class="btn btn-outline-success w-100" data-bs-toggle="collapse" data-bs-target="#headCollapse">
+                                Show First 5 Rows
+                            </button>
+                            <div class="collapse mt-3" id="headCollapse">
+                                <pre>{{ results.head | safe }}</pre>
+                            </div>
+
+                            <button class="btn btn-outline-warning w-100 mt-3" data-bs-toggle="collapse" data-bs-target="#tailCollapse">
+                                Show Last 5 Rows
+                            </button>
+                            <div class="collapse mt-3" id="tailCollapse">
+                                <pre>{{ results.tail | safe }}</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Missing Data Histogram -->
+            <div class="chart-container text-center mb-5">
+                <img src="{{ url_for('static', filename='missing_data_histogram.png') }}" alt="Missing Data Histogram" class="img-fluid">
+            </div>
+
+            <!-- Column Selection Card -->
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h4>Select a Column for Analysis</h4>
+                        </div>
+                        <div class="card-body">
+                            <form action="{{ url_for('main.detailed_eda') }}" method="POST">
+                                <div class="mb-3">
+                                    <label for="column_select" class="form-label">Choose a Column:</label>
+                                    <select name="column" id="column_select" class="form-select">
+                                        {% for column in results.basic_info.columns %}
+                                            <option value="{{ column }}">{{ column }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100" style="background-color: #34495E;">Analyze Column</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if not results.error %}
+        <div class="text-center mt-4">
+            <button id="download-all-btn" class="btn btn-primary fade-in">
+                <i class="fas fa-download"></i> Export Report
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        document.getElementById('download-all-btn').addEventListener('click', function() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+    
+            let yPosition = 20; // Y position for the content
+            const margin = 10;  // Left margin for content
+    
+            // Function to add text content in a structured way
+            function addText(text) {
+                doc.setFontSize(12);
+                doc.text(text, margin, yPosition);
+                yPosition += 10; // Move down after adding text
+            }
+    
+            // Function to add an image with proper size and position
+            function addImage(imageSrc) {
+                const imgWidth = 180;
+                const imgHeight = 120;
+    
+                // If the image is too large for the page, we resize it
+                doc.addImage(imageSrc, 'PNG', margin, yPosition, imgWidth, imgHeight);
+                yPosition += imgHeight + 10; // Adjust Y position after adding an image
+            }
+    
+            // Adding a title to the PDF
+            doc.setFontSize(18);
+            doc.text('Exploratory Data Analysis - Results', margin, yPosition);
+            yPosition += 20;
+            // Add a line break between text and images
+            yPosition += 20;
+    
+            // Loop through chart images and add them to the PDF
+            const charts = document.querySelectorAll('.chart-container img');
+            charts.forEach((chart, index) => {
+                if (index > 0) {
+                    doc.addPage();
+                    yPosition = 20; // Reset Y position when a new page is added
+                }
+                addImage(chart.src);
+            });
+    
+            // Add basic info data (shape, columns, etc.)
+            const basicInfo = document.querySelector('#basicInfoCollapse .list-group');
+            if (basicInfo) {
+                addText('Basic Information:');
+                const items = basicInfo.querySelectorAll('li');
+                items.forEach(item => {
+                    addText(item.innerText);
+                });
+            }
+    
+            // Save the PDF with a meaningful file name
+            doc.save('eda_analysis_results.pdf');
+        });
+    </script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.min.js"></script>
+</body>
+</html>
+{% endblock %}
