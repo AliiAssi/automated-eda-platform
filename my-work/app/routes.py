@@ -7,8 +7,12 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from app.processing import process_data, process_data_, process_data_and_generate_charts  # Import the processing function
 from sklearn.feature_selection import mutual_info_regression, mutual_info_classif
+from werkzeug.utils import secure_filename
 
 main = Blueprint('main', __name__)
+
+# Every page reads the uploaded file from this folder
+UPLOAD_DIR = os.path.join(main.root_path, 'upload')
 
 @main.route('/')
 def home():
@@ -27,12 +31,13 @@ def upload_file():
         if file.filename == '':
             return "No selected file", 400
 
+        file.filename = secure_filename(file.filename)
+        os.makedirs(UPLOAD_DIR, exist_ok=True)
+
         # Handle Excel (.xlsx) files
         if file.filename.endswith('.xlsx'):
             # Save the uploaded `.xlsx` file to a temporary location
-            temp_dir = os.path.join('app/upload')
-            os.makedirs(temp_dir, exist_ok=True)
-            temp_path = os.path.join(temp_dir, file.filename)
+            temp_path = os.path.join(UPLOAD_DIR, file.filename)
             file.save(temp_path)
 
             # Define the path for the converted `.csv` file
@@ -56,10 +61,7 @@ def upload_file():
 
         # Handle CSV files directly
         elif file.filename.endswith('.csv'):
-            # Save the file with a unique path
-            upload_dir = os.path.join('upload', 'csv')
-            os.makedirs(upload_dir, exist_ok=True)
-            file_path = os.path.join(upload_dir, file.filename)
+            file_path = os.path.join(UPLOAD_DIR, file.filename)
             file.save(file_path)
         
         else:
@@ -79,7 +81,7 @@ def upload_file():
         # Handle GET request: check if a file is in the session
         uploaded_file = session.get('uploaded_file', None)
         if uploaded_file:
-            file_path = os.path.join('upload', 'csv', uploaded_file)
+            file_path = os.path.join(UPLOAD_DIR, uploaded_file)
             results = process_data(file_path)
             return render_template('results.html', results=results)
 
@@ -96,8 +98,7 @@ def detailed_eda():
     if not uploaded_file:
         return "No file uploaded", 400
 
-    file_path = os.path.join('app', 'upload', uploaded_file)
-    file_path = os.path.normpath(file_path)
+    file_path = os.path.join(UPLOAD_DIR, uploaded_file)
 
     if not os.path.exists(file_path):
         return f"Uploaded file not found -> {file_path}", 400
