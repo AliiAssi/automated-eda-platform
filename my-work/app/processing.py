@@ -105,8 +105,8 @@ def generate_chart(data, column_name, chart_dir='app/static/'):
         plt.savefig(chart_path, bbox_inches='tight')
         plt.close()
 
-    # Check if the data is categorical
-    elif pd.api.types.is_categorical_dtype(data) or data.dtype == object:
+    # Everything else is treated as categorical
+    else:
         # Generate a pie chart for categorical data
         value_counts = data.value_counts()
         
@@ -123,9 +123,6 @@ def generate_chart(data, column_name, chart_dir='app/static/'):
         chart_path = os.path.join(chart_dir, f'{column_name}_categorical_distribution.png')
         plt.savefig(chart_path, bbox_inches='tight')
         plt.close()
-    
-    else:
-        raise ValueError(f"Unsupported data type for column: {column_name}")
 
     return chart_path
 
