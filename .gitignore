@@ -1,1 +1,8 @@
 /project-virtual-env
+venv/
+__pycache__/
+*.pyc
+
+# Uploaded files and generated charts
+/my-work/app/upload/
+/my-work/app/static/
