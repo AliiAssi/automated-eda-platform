@@ -1,50 +1,46 @@
-# Exploratory Data Analysis - Automated EDA Platform
+# Automated EDA platform
 
-An automated platform that simplifies Exploratory Data Analysis (EDA) by providing detailed statistical insights, visualizations, and reports with minimal effort. It enhances data preprocessing, visualization, and feature analysis to accelerate data-driven decision-making.
+Upload a CSV or Excel file and get a first look at your data in the browser, without writing code. EDA stands for exploratory data analysis: checking what a dataset contains before you model it. Built with Flask, pandas, seaborn and scikit-learn.
 
-## Features
+![Results page, showing a data preview and the missing values in each column](Demo/home.png)
 
-- 🛠 **Automated Data Report**: Displayed missing values, outliers, and standardizes datasets.
-- 📊 **Comprehensive Visualizations**: Generates histograms, correlation heatmaps, pair plots, etc.
-- 📈 **Statistical Insights**: Computes key statistics like mean, variance, skewness, and more.
-- 🔍 **Feature Engineering Support**: Identifies relationships and interactions between features
-- 🖥️ **Responsive Design**: You can use it from your phone
-- 🏎 **Fast & Scalable**: Designed for efficiency and supports large datasets.
+## What you get
 
-## Installation
-### Prerequisites
-Ensure you have the following installed:
-- Python 3.8+
-- pip package manager
-### Steps to Install
+| Page | What it shows |
+|---|---|
+| Results | Size, column types, first and last rows, and missing values |
+| Column details | Statistics and a distribution chart for one column |
+| Correlation | How two columns relate, plus a heatmap of all numeric columns |
+| Feature selection | Which columns tell you the most about a target column |
+| Charts | One chart for every column |
+
+You can export the results and charts as a PDF.
+
+**Feature selection** scores each column with mutual information, which measures how much knowing one value tells you about another. It works for numeric and categorical targets, and also picks up relationships that are not linear. Columns with missing values are left out.
+
+## Run it
+
+You need Python 3.9 or later.
+
 ```bash
-git clone https://github.com/AliiAssi/Exploratory-Data-Analysis--Automated-EDA--Platform.git
-cd Exploratory-Data-Analysis--Automated-EDA--Platform
+git clone https://github.com/AliiAssi/automated-eda-platform.git
+cd automated-eda-platform
+python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 cd my-work
-python run.py 
+python run.py
 ```
 
-## Demo & Screenshots
+Then open http://localhost:5000 and upload a file of up to 16 MB.
 
-### Index EDA Platform Page (where you will import your datasets)
-![Index Page](/Demo/index.png)
+The app is meant for one person on their own computer. Uploaded files and charts are saved in shared folders, so it needs changes before several people can use it at once.
 
-### Results Page (where you overview your datasets)
-![Results Page](/Demo/home.png)
+## Screenshots
 
-### Attribute Description Page (where you deep dive into the attribute)
-![Attribute Page](/Demo/att.png)
+| Column details | Correlation |
+|---|---|
+| ![Statistics and chart for one column](Demo/att.png) | ![Correlation between two columns](Demo/corr.png) |
 
-### Correlation Analysis Page (where you deep dive into the correlation between attributes)
-![Correlation Page](/Demo/corr.png)
-
-### Feature Selection Analysis Page (where you analyze the feature importance of attributes)
-![Feature Page](/Demo/feature.png)
-
-### Dataset Attributes Distribution Charts Page (where you paginate the charts of the attributes distribution)
-![Feature Page](/Demo/charts.png)
-
-## Useful Links
-- 🚀 [Live Demo](https://aliassi.pythonanywhere.com/)
-
+| Feature selection | Charts |
+|---|---|
+| ![Feature importance scores](Demo/feature.png) | ![Charts for every column](Demo/charts.png) |
